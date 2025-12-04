@@ -1,0 +1,122 @@
+USE EDWM;
+GO
+
+INSERT INTO dwh.dim_product (
+    product_id,
+    product_name,
+    product_number,
+    color,
+    standard_cost,
+    list_price,
+    subcategory,
+    category
+)
+SELECT
+    p.productid,
+    p.product_name,
+    p.productnumber,
+    p.color,
+    p.standardcost,
+    p.listprice,
+    sc.subcategory_name,
+    c.category_name
+FROM staging.product p
+LEFT JOIN staging.product_subcategory sc
+    ON p.productsubcategoryid = sc.productsubcategoryid
+LEFT JOIN staging.product_category c
+    ON sc.productcategoryid = c.productcategoryid;
+GO
+
+INSERT INTO dwh.dim_salesperson (
+    business_entity_id,
+    first_name,
+    last_name,
+    job_title,
+    territory_name
+)
+SELECT
+    sp.salespersonid,
+    pr.firstname,
+    pr.lastname,
+    pr.persontype,
+    t.territory_name
+FROM staging.salesperson sp
+LEFT JOIN raw.person pr
+    ON sp.salespersonid = pr.businessentityid
+LEFT JOIN staging.salesterritory t
+    ON sp.territoryid = t.territoryid;
+GO
+
+INSERT INTO dwh.dim_territory (
+    territory_id,
+    name,
+    country_region,
+    [group]
+)
+SELECT
+    territoryid,
+    territory_name,
+    countryregioncode,
+    territory_group
+FROM staging.salesterritory;
+GO
+
+;WITH N AS (
+    SELECT TOP (11323) 
+           ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1 AS n
+    FROM master..spt_values
+),
+Dates AS (
+    SELECT DATEADD(DAY, n, '2000-01-01') AS d
+    FROM N
+)
+INSERT INTO dwh.dim_date (
+    date_key, full_date, year, quarter, month, day, day_name
+)
+SELECT
+    YEAR(d) * 10000 + MONTH(d) * 100 + DAY(d) AS date_key,
+    d,
+    YEAR(d),
+    DATEPART(QUARTER, d),
+    MONTH(d),
+    DAY(d),
+    DATENAME(WEEKDAY, d)
+FROM Dates
+WHERE d <= '2030-12-31';
+GO
+
+INSERT INTO dwh.fact_sales (
+    order_id,
+    order_detail_id,
+    customer_key,
+    product_key,
+    salesperson_key,
+    territory_key,
+    date_key,
+    order_qty,
+    unit_price,
+    line_total
+)
+SELECT
+    so.salesorderid,
+    so.salesorderdetailid,
+    dc.customer_key,
+    dp.product_key,
+    ds.salesperson_key,
+    dt.territory_key,
+    dd.date_key,
+    so.orderqty,
+    so.unitprice,
+    so.linetotal
+FROM staging.sales_orders so
+LEFT JOIN dwh.dim_customer dc        
+       ON so.customerid = dc.customer_id
+LEFT JOIN dwh.dim_product dp         
+       ON so.productid = dp.product_id
+LEFT JOIN dwh.dim_salesperson ds     
+       ON so.salespersonid = ds.business_entity_id
+LEFT JOIN dwh.dim_territory dt       
+       ON so.territoryid = dt.territory_id
+LEFT JOIN dwh.dim_date dd            
+       ON CAST(so.orderdate AS DATE) = dd.full_date;
+GO

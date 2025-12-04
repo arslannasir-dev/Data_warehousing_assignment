@@ -1,0 +1,111 @@
+USE EDWM;
+GO
+
+/*==============================================================
+    DWH.DIM_DATE
+==============================================================*/
+CREATE TABLE dwh.dim_date (
+    date_key        INT PRIMARY KEY,
+    full_date       DATE,
+    year            INT,
+    quarter         INT,
+    month           INT,
+    day             INT,
+    day_name        VARCHAR(20)
+);
+GO
+
+
+/*==============================================================
+    DWH.DIM_CUSTOMER
+==============================================================*/
+CREATE TABLE dwh.dim_customer (
+    customer_key    INT IDENTITY(1,1) PRIMARY KEY,
+    customer_id     INT,
+    first_name      VARCHAR(50),
+    last_name       VARCHAR(50),
+    address         VARCHAR(200),
+    city            VARCHAR(100),
+    state           VARCHAR(100),
+    country         VARCHAR(100),
+    postal_code     VARCHAR(20)
+);
+GO
+
+
+/*==============================================================
+    DWH.DIM_PRODUCT
+==============================================================*/
+CREATE TABLE dwh.dim_product (
+    product_key     INT IDENTITY(1,1) PRIMARY KEY,
+    product_id      INT,
+    product_name    VARCHAR(200),
+    product_number  VARCHAR(50),
+    color           VARCHAR(50),
+    standard_cost   DECIMAL(18,2),
+    list_price      DECIMAL(18,2),
+    subcategory     VARCHAR(100),
+    category        VARCHAR(100)
+);
+GO
+
+
+/*==============================================================
+    DWH.DIM_SALESPERSON
+==============================================================*/
+CREATE TABLE dwh.dim_salesperson (
+    salesperson_key INT IDENTITY(1,1) PRIMARY KEY,
+    business_entity_id INT,
+    first_name      VARCHAR(50),
+    last_name       VARCHAR(50),
+    job_title       VARCHAR(100),
+    territory_name  VARCHAR(100)
+);
+GO
+
+
+/*==============================================================
+    DWH.DIM_TERRITORY
+==============================================================*/
+CREATE TABLE dwh.dim_territory (
+    territory_key   INT IDENTITY(1,1) PRIMARY KEY,
+    territory_id    INT,
+    name            VARCHAR(100),
+    country_region  VARCHAR(100),
+    [group]         VARCHAR(100)
+);
+GO
+
+
+/*==============================================================
+    DWH.FACT_SALES
+==============================================================*/
+CREATE TABLE dwh.fact_sales (
+    sales_key       INT IDENTITY(1,1) PRIMARY KEY,
+    order_id        INT,
+    order_detail_id INT,
+    customer_key    INT,
+    product_key     INT,
+    salesperson_key INT,
+    territory_key   INT,
+    date_key        INT,
+    order_qty       INT,
+    unit_price      DECIMAL(18,2),
+    line_total      DECIMAL(18,2),
+
+    CONSTRAINT FK_FactSales_DimCustomer 
+        FOREIGN KEY (customer_key) REFERENCES dwh.dim_customer(customer_key),
+
+    CONSTRAINT FK_FactSales_DimProduct 
+        FOREIGN KEY (product_key) REFERENCES dwh.dim_product(product_key),
+
+    CONSTRAINT FK_FactSales_DimSalesperson 
+        FOREIGN KEY (salesperson_key) REFERENCES dwh.dim_salesperson(salesperson_key),
+
+    CONSTRAINT FK_FactSales_DimTerritory 
+        FOREIGN KEY (territory_key) REFERENCES dwh.dim_territory(territory_key),
+
+    CONSTRAINT FK_FactSales_DimDate 
+        FOREIGN KEY (date_key) REFERENCES dwh.dim_date(date_key)
+);
+GO

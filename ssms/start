@@ -1,0 +1,23 @@
+-- 1. Create database if not exists
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'EDWM')
+BEGIN
+    CREATE DATABASE EDWM;
+END
+GO
+
+-- 2. Switch to the database
+USE EDWM;
+GO
+
+-- 3. Create Schemas (raw, staging, dwh)
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'raw')
+    EXEC('CREATE SCHEMA raw');
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'staging')
+    EXEC('CREATE SCHEMA staging');
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'dwh')
+    EXEC('CREATE SCHEMA dwh');
+GO

@@ -1,0 +1,139 @@
+USE EDWM;
+GO
+
+/*===============================================
+  LOAD staging.customer
+===============================================*/
+INSERT INTO staging.customer
+SELECT 
+    customerid,
+    personid,
+    storeid,
+    territoryid,
+    accountnumber,
+    rowguid,
+    modifieddate
+FROM raw.customer;
+
+
+/*===============================================
+  LOAD staging.product
+===============================================*/
+INSERT INTO staging.product
+SELECT
+    productid,
+    name AS product_name,
+    productnumber,
+    color,
+    standardcost,
+    listprice,
+    productsubcategoryid,
+    productmodelid,
+    rowguid,
+    modifieddate
+FROM raw.product;
+
+
+/*===============================================
+  LOAD staging.product_category
+===============================================*/
+INSERT INTO staging.product_category
+SELECT
+    productcategoryid,
+    name AS category_name,
+    rowguid,
+    modifieddate
+FROM raw.productcategory;
+
+
+/*===============================================
+  LOAD staging.product_subcategory
+===============================================*/
+INSERT INTO staging.product_subcategory
+SELECT
+    productsubcategoryid,
+    productcategoryid,
+    name AS subcategory_name,
+    rowguid,
+    modifieddate
+FROM raw.productsubcategory;
+
+
+/*===============================================
+  LOAD staging.salesperson
+===============================================*/
+INSERT INTO staging.salesperson
+SELECT
+    businessentityid AS salespersonid,
+    territoryid,
+    salesquota,
+    bonus,
+    commissionpct,
+    salesytd,
+    saleslastyear,
+    rowguid,
+    modifieddate
+FROM raw.salesperson;
+
+
+/*===============================================
+  LOAD staging.salesterritory
+===============================================*/
+INSERT INTO staging.salesterritory
+SELECT
+    territoryid,
+    name AS territory_name,
+    countryregioncode,
+    [group] AS territory_group,
+    rowguid,
+    modifieddate
+FROM raw.salesterritory;
+
+
+/*===============================================
+  LOAD staging.address
+===============================================*/
+INSERT INTO staging.address
+SELECT
+    a.addressid,
+    a.addressline1,
+    a.addressline2,
+    a.city,
+    a.stateprovinceid,
+    sp.name AS stateprovince_name,
+    sp.stateprovincecode,
+    sp.countryregioncode,
+    a.postalcode
+FROM raw.address a
+LEFT JOIN raw.stateprovince sp
+    ON a.stateprovinceid = sp.stateprovinceid;
+
+
+/*===============================================
+  LOAD staging.sales_orders
+===============================================*/
+INSERT INTO staging.sales_orders
+SELECT
+    d.salesorderid,
+    d.salesorderdetailid,
+    h.orderdate,
+    h.duedate,
+    h.shipdate,
+    h.status,
+    h.customerid,
+    h.salespersonid,
+    h.territoryid,
+    d.productid,
+    d.orderqty,
+    d.unitprice,
+    d.unitpricediscount,
+    d.linetotal,
+    h.subtotal,
+    h.taxamt,
+    h.freight,
+    h.totaldue,
+    h.modifieddate
+FROM raw.salesorderdetail d
+JOIN raw.salesorderheader h
+    ON d.salesorderid = h.salesorderid;
+GO

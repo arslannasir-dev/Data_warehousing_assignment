@@ -1,0 +1,217 @@
+USE EDWM;
+GO
+
+-------------------------------
+-- RAW.SALESORDERHEADER
+-------------------------------
+CREATE TABLE raw.salesorderheader (
+    salesorderid              INT IDENTITY(1,1) PRIMARY KEY,
+    revisionnumber            SMALLINT NOT NULL,
+    orderdate                 DATETIME NOT NULL,
+    duedate                   DATETIME NOT NULL,
+    shipdate                  DATETIME NULL,
+    status                    SMALLINT NOT NULL,
+    onlineorderflag           BIT NOT NULL,
+    salesordernumber          VARCHAR(50),
+    purchaseordernumber       VARCHAR(50),
+    accountnumber             VARCHAR(50),
+    customerid                INT NOT NULL,
+    salespersonid             INT,
+    territoryid               INT,
+    billtoaddressid           INT NOT NULL,
+    shiptoaddressid           INT NOT NULL,
+    shipmethodid              INT NOT NULL,
+    creditcardid              INT,
+    creditcardapprovalcode    VARCHAR(15),
+    currencyrateid            INT,
+    subtotal                  DECIMAL(18,2) NOT NULL,
+    taxamt                    DECIMAL(18,2) NOT NULL,
+    freight                   DECIMAL(18,2) NOT NULL,
+    totaldue                  DECIMAL(18,2),
+    comment                   VARCHAR(128),
+    rowguid                   UNIQUEIDENTIFIER NOT NULL,
+    modifieddate              DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.SALESORDERDETAIL
+-------------------------------
+CREATE TABLE raw.salesorderdetail (
+    salesorderid            INT NOT NULL,
+    salesorderdetailid      INT IDENTITY(1,1),
+    carriertrackingnumber   VARCHAR(25),
+    orderqty                SMALLINT NOT NULL,
+    productid               INT NOT NULL,
+    specialofferid          INT NOT NULL,
+    unitprice               DECIMAL(18,2) NOT NULL,
+    unitpricediscount       DECIMAL(18,2) NOT NULL,
+    linetotal               DECIMAL(18,2),
+    rowguid                 UNIQUEIDENTIFIER NOT NULL,
+    modifieddate            DATETIME NOT NULL,
+    PRIMARY KEY (salesorderid, salesorderdetailid)
+);
+GO
+
+-------------------------------
+-- RAW.CUSTOMER
+-------------------------------
+CREATE TABLE raw.customer (
+    customerid          INT IDENTITY(1,1) PRIMARY KEY,
+    personid            INT,
+    storeid             INT,
+    territoryid         INT,
+    accountnumber       VARCHAR(50),
+    rowguid             UNIQUEIDENTIFIER NOT NULL,
+    modifieddate        DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.SALESTERRITORY
+-------------------------------
+CREATE TABLE raw.salesterritory (
+    territoryid         INT IDENTITY(1,1) PRIMARY KEY,
+    name                VARCHAR(100) NOT NULL,
+    countryregioncode   VARCHAR(3) NOT NULL,
+    [group]             VARCHAR(50) NOT NULL,
+    salesytd            DECIMAL(18,2) NOT NULL,
+    saleslastyear       DECIMAL(18,2) NOT NULL,
+    costytd             DECIMAL(18,2) NOT NULL,
+    costlastyear        DECIMAL(18,2) NOT NULL,
+    rowguid             UNIQUEIDENTIFIER NOT NULL,
+    modifieddate        DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.PRODUCT
+-------------------------------
+CREATE TABLE raw.product (
+    productid               INT IDENTITY(1,1) PRIMARY KEY,
+    name                    VARCHAR(100) NOT NULL,
+    productnumber           VARCHAR(25) NOT NULL,
+    makeflag                BIT NOT NULL,
+    finishedgoodsflag       BIT NOT NULL,
+    color                   VARCHAR(15),
+    safetystocklevel        SMALLINT NOT NULL,
+    reorderpoint            SMALLINT NOT NULL,
+    standardcost            DECIMAL(18,2) NOT NULL,
+    listprice               DECIMAL(18,2) NOT NULL,
+    size                    VARCHAR(5),
+    sizeunitmeasurecode     CHAR(3),
+    weightunitmeasurecode   CHAR(3),
+    weight                  DECIMAL(8,2),
+    daystomanufacture       INT NOT NULL,
+    productline             CHAR(2),
+    class                   CHAR(2),
+    style                   CHAR(2),
+    productsubcategoryid    INT,
+    productmodelid          INT,
+    sellstartdate           DATETIME NOT NULL,
+    sellenddate             DATETIME,
+    discontinueddate        DATETIME,
+    rowguid                 UNIQUEIDENTIFIER NOT NULL,
+    modifieddate            DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.SALESPERSON
+-------------------------------
+CREATE TABLE raw.salesperson (
+    businessentityid     INT PRIMARY KEY,
+    territoryid          INT,
+    salesquota           DECIMAL(18,2),
+    bonus                DECIMAL(18,2) NOT NULL,
+    commissionpct        DECIMAL(10,4) NOT NULL,
+    salesytd             DECIMAL(18,2) NOT NULL,
+    saleslastyear        DECIMAL(18,2) NOT NULL,
+    rowguid              UNIQUEIDENTIFIER NOT NULL,
+    modifieddate         DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.PRODUCTCATEGORY
+-------------------------------
+CREATE TABLE raw.productcategory (
+    productcategoryid    INT IDENTITY(1,1) PRIMARY KEY,
+    name                 VARCHAR(100) NOT NULL,
+    rowguid              UNIQUEIDENTIFIER NOT NULL,
+    modifieddate         DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.PRODUCTSUBCATEGORY
+-------------------------------
+CREATE TABLE raw.productsubcategory (
+    productsubcategoryid    INT IDENTITY(1,1) PRIMARY KEY,
+    productcategoryid       INT NOT NULL,
+    name                    VARCHAR(100) NOT NULL,
+    rowguid                 UNIQUEIDENTIFIER NOT NULL,
+    modifieddate            DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.PERSON
+-------------------------------
+CREATE TABLE raw.person (
+    businessentityid     INT PRIMARY KEY,
+    persontype           CHAR(2) NOT NULL,
+    namestyle            BIT NOT NULL,
+    title                VARCHAR(8),
+    firstname            VARCHAR(50) NOT NULL,
+    middlename           VARCHAR(50),
+    lastname             VARCHAR(50) NOT NULL,
+    suffix               VARCHAR(10),
+    emailpromotion       INT NOT NULL,
+    additionalcontactinfo    VARCHAR(MAX),
+    demographics             VARCHAR(MAX),
+    rowguid              UNIQUEIDENTIFIER NOT NULL,
+    modifieddate         DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.ADDRESS
+-------------------------------
+CREATE TABLE raw.address (
+    addressid           INT IDENTITY(1,1) PRIMARY KEY,
+    addressline1        VARCHAR(60) NOT NULL,
+    addressline2        VARCHAR(60),
+    city                VARCHAR(30) NOT NULL,
+    stateprovinceid     INT NOT NULL,
+    postalcode          VARCHAR(15) NOT NULL,
+    spatiallocation     VARCHAR(MAX),
+    rowguid             UNIQUEIDENTIFIER NOT NULL,
+    modifieddate        DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.STATEPROVINCE
+-------------------------------
+CREATE TABLE raw.stateprovince (
+    stateprovinceid        INT IDENTITY(1,1) PRIMARY KEY,
+    stateprovincecode      CHAR(3) NOT NULL,
+    countryregioncode      VARCHAR(3) NOT NULL,
+    isonlystateprovinceflag BIT NOT NULL,
+    name                   VARCHAR(100) NOT NULL,
+    territoryid            INT NOT NULL,
+    rowguid                UNIQUEIDENTIFIER NOT NULL,
+    modifieddate           DATETIME NOT NULL
+);
+GO
+
+-------------------------------
+-- RAW.COUNTRYREGION
+-------------------------------
+CREATE TABLE raw.countryregion (
+    countryregioncode     VARCHAR(3) PRIMARY KEY,
+    name                  VARCHAR(100) NOT NULL,
+    modifieddate          DATETIME NOT NULL
+);
+GO

@@ -1,0 +1,130 @@
+USE EDWM;
+GO
+
+/*==============================================================
+  STAGING.CUSTOMER
+==============================================================*/
+CREATE TABLE staging.customer (
+    customerid        INT,
+    personid          INT,
+    storeid           INT,
+    territoryid       INT,
+    accountnumber     VARCHAR(50),
+    rowguid           UNIQUEIDENTIFIER,
+    modifieddate      DATETIME
+);
+GO
+
+/*==============================================================
+  STAGING.PRODUCT
+==============================================================*/
+CREATE TABLE staging.product (
+    productid               INT,
+    product_name            VARCHAR(100),
+    productnumber           VARCHAR(25),
+    color                   VARCHAR(15),
+    standardcost            DECIMAL(18,2),
+    listprice               DECIMAL(18,2),
+    productsubcategoryid    INT,
+    productmodelid          INT,
+    rowguid                 UNIQUEIDENTIFIER,
+    modifieddate            DATETIME
+);
+GO
+
+
+/*==============================================================
+  STAGING.PRODUCT_CATEGORY
+==============================================================*/
+CREATE TABLE staging.product_category (
+    productcategoryid   INT,
+    category_name       VARCHAR(100),
+    rowguid             UNIQUEIDENTIFIER,
+    modifieddate        DATETIME
+);
+GO
+
+/*==============================================================
+  STAGING.PRODUCT_SUBCATEGORY
+==============================================================*/
+CREATE TABLE staging.product_subcategory (
+    productsubcategoryid   INT,
+    productcategoryid      INT,
+    subcategory_name       VARCHAR(100),
+    rowguid                UNIQUEIDENTIFIER,
+    modifieddate           DATETIME
+);
+GO
+
+/*==============================================================
+  STAGING.SALESPERSON
+==============================================================*/
+
+CREATE TABLE staging.salesperson (
+    salespersonid      INT,
+    territoryid        INT,
+    salesquota         DECIMAL(18,2),
+    bonus              DECIMAL(18,2),
+    commissionpct      DECIMAL(10,4),
+    salesytd           DECIMAL(18,2),
+    saleslastyear      DECIMAL(18,2),
+    rowguid            UNIQUEIDENTIFIER,
+    modifieddate       DATETIME
+);
+GO
+
+/*==============================================================
+  STAGING.SALESTERRITORY
+==============================================================*/
+CREATE TABLE staging.salesterritory (
+    territoryid        INT,
+    territory_name     VARCHAR(100),
+    countryregioncode  VARCHAR(3),
+    territory_group    VARCHAR(50),
+    rowguid            UNIQUEIDENTIFIER,
+    modifieddate       DATETIME
+);
+GO
+
+
+/*==============================================================
+  STAGING.ADDRESS
+==============================================================*/
+CREATE TABLE staging.address (
+    addressid             INT,
+    addressline1          VARCHAR(60),
+    addressline2          VARCHAR(60),
+    city                  VARCHAR(30),
+    stateprovinceid       INT,
+    stateprovince_name    VARCHAR(100),
+    stateprovincecode     CHAR(3),
+    countryregioncode     VARCHAR(3),
+    postalcode            VARCHAR(15)
+);
+GO
+
+/*==============================================================
+  STAGING.SALES_ORDERS
+==============================================================*/
+CREATE TABLE staging.sales_orders (
+    salesorderid            INT,
+    salesorderdetailid      INT,
+    orderdate               DATETIME,
+    duedate                 DATETIME,
+    shipdate                DATETIME,
+    status                  SMALLINT,
+    customerid              INT,
+    salespersonid           INT,
+    territoryid             INT,
+    productid               INT,
+    orderqty                SMALLINT,
+    unitprice               DECIMAL(18,2),
+    unitpricediscount       DECIMAL(18,2),
+    linetotal               DECIMAL(18,2),
+    subtotal                DECIMAL(18,2),
+    taxamt                  DECIMAL(18,2),
+    freight                 DECIMAL(18,2),
+    totaldue                DECIMAL(18,2),
+    modifieddate            DATETIME
+);
+GO

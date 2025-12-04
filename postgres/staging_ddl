@@ -1,0 +1,106 @@
+CREATE TABLE staging.customer AS
+SELECT 
+    customerid,
+    personid,
+    storeid,
+    territoryid,
+    accountnumber,
+    rowguid,
+    modifieddate
+FROM raw.customer;
+
+CREATE TABLE staging.product AS
+SELECT
+    p.productid,
+    p.name AS product_name,
+    p.productnumber,
+    p.color,
+    p.standardcost,
+    p.listprice,
+    p.productsubcategoryid,
+    p.productmodelid,
+    p.rowguid,
+    p.modifieddate
+FROM raw.product p;
+
+CREATE TABLE staging.product_category AS
+SELECT 
+    productcategoryid,
+    name AS category_name,
+    rowguid,
+    modifieddate
+FROM raw.productcategory;
+
+CREATE TABLE staging.product_subcategory AS
+SELECT
+    productsubcategoryid,
+    productcategoryid,
+    name AS subcategory_name,
+    rowguid,
+    modifieddate
+FROM raw.productsubcategory;
+
+CREATE TABLE staging.salesperson AS
+SELECT 
+    businessentityid AS salespersonid,
+    territoryid,
+    salesquota,
+    bonus,
+    commissionpct,
+    salesytd,
+    saleslastyear,
+    rowguid,
+    modifieddate
+FROM raw.salesperson;
+
+
+CREATE TABLE staging.salesterritory AS
+SELECT
+    territoryid,
+    name AS territory_name,
+    countryregioncode,
+    "group" AS territory_group,
+    rowguid,
+    modifieddate
+FROM raw.salesterritory;
+
+CREATE TABLE staging.address AS
+SELECT
+    a.addressid,
+    a.addressline1,
+    a.addressline2,
+    a.city,
+    a.stateprovinceid,
+    sp.name AS stateprovince_name,
+    sp.stateprovincecode,
+    sp.countryregioncode,
+    a.postalcode
+FROM raw.address a
+LEFT JOIN raw.stateprovince sp 
+      ON a.stateprovinceid = sp.stateprovinceid;
+
+
+CREATE TABLE staging.sales_orders AS
+SELECT
+    d.salesorderid,
+    d.salesorderdetailid,
+    h.orderdate,
+    h.duedate,
+    h.shipdate,
+    h.status,
+    h.customerid,
+    h.salespersonid,
+    h.territoryid,
+    d.productid,
+    d.orderqty,
+    d.unitprice,
+    d.unitpricediscount,
+    d.linetotal,
+    h.subtotal,
+    h.taxamt,
+    h.freight,
+    h.totaldue,
+    h.modifieddate
+FROM raw.salesorderdetail d
+JOIN raw.salesorderheader h
+  ON d.salesorderid = h.salesorderid;
